@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM roundGrind exact schedule: closed form log2(len-2+eq)-2, zero frontier 9 plain / 8 equality, prover-verifier agreement (formal)",
+  "claim": "Formal package directly over the pinned leanVM sumcheck prover grind schedule roundGrind (leanEthereum/leanVM@b813e679, formal/Statement/Prover/Script.lean), the verifier sumcheckRoundPoly grind arguments (formal/Statement/Verifier/Bus.lean), and grindingBits/securityBits=125 (formal/Statement/LeanVmVerifier.lean), with no definitions of its own. RoundGrindExact.result proves: (1) for every n, grindingBits n = Nat.log2 (n - 1) - 2, the n <= 1 branch and the 128 - securityBits subtraction collapsing into one closed form; (2) grindingBits n = 0 iff n <= 8; (3) for every mode and coefficient list c, roundGrind mode c = Nat.log2 (c.length - 2 + (if mode.isSome then 1 else 0)) - 2; (4) plain mode grinds nothing iff c.length <= 9 and equality mode iff c.length <= 8, the exact frontier behind the verifier docstring's zero-bits claim for count <= 5; (5) equality mode on c equals plain mode on c ++ [0], so the equality factor costs exactly one coefficient of grind budget; (6) on every count, roundGrind none (replicate count 0) = grindingBits (count - 1) and roundGrind (some r) (replicate count 0) = grindingBits (count - 1 + 1), exactly the verifier's two sumcheckRoundPoly grind arguments, so prover and verifier schedules agree on every round shape; (7) sharpness: the first grinding rounds, plain count 10 and equality count 9, cost exactly 1 bit. No hypotheses anywhere: empty and singleton coefficient lists, where the truncated subtractions bite, are included.",
+  "novelty": "Novelty checked 2026-12-14: GitHub PR search in MuncleUscles/verified-ethereum for roundGrind returned 0 hits, and no record in the research tree (563 submissions) mentions roundGrind. The credited leanvm-grinding-bits-least proves grindingBits is the least grind meeting the 2^-125 target (an IsLeast statement) but states neither the closed form Nat.log2 (n-1) - 2, nor the zero frontier n <= 8, nor anything about the prover's roundGrind. The credited leanvm-busgrindingbits-wide-depth-defect evaluates busGrindingBits (mu+3) = mu, a different schedule. The merged Prover.wire empty-plain defect (#927) covers the wire coefficients, not the grind. This package is the first exact specification of roundGrind itself: closed form, both zero frontiers with sharp first-grind witnesses, the mode shift, and prover/verifier schedule agreement on every count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-grinding-bits-least.json",
+      "relationship": "Credited. Proves grindingBits n is the least g with n * 2^125 <= 2^128 * 2^g. It does not state the closed form, the zero frontier, or the prover roundGrind schedule proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/927",
+      "relationship": "Merged. Prover.wire empty-plain defect: plain mode fabricates [0] from no coefficients. Covers the wire list, not roundGrind or any grind value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-busgrindingbits-wide-depth-defect.json",
+      "relationship": "Credited. busGrindingBits (mu + 3) = mu and the Rust u128 shift overflow from mu = 128. A different grind (bus fingerprint), not the sumcheck round schedule."
+    }
+  ],
+  "research_direction": "Exact specifications of pinned leanVM verifier/prover schedule helpers: closed forms, zero frontiers, and prover-verifier agreement with no envelope hypotheses.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Candidate found by census on 2026-12-14: every def in the pinned leanVM formal/Statement/Prover tree was grepped against the 563 research-tree submissions; roundGrind had 0 mentions, and GitHub PR search for roundGrind in MuncleUscles/verified-ethereum returned 0 hits. Neighbouring credited work (grinding-bits-least, busgrindingbits defect, Prover.wire defect) was read in full and does not state this schedule. The closed form and frontiers were derived from the pinned definitions; limits: search covers PR titles/bodies and the research tree, not every comment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-roundgrind-exact-schedule.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-roundgrind-exact-schedule.json --lean; the bundle imports Statement.Prover.Script and Mathlib.Tactic and selects RoundGrindExact.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD6401681f14176d33103DaB0fa2E9f3DCa418dca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark 1.3",
+      "harness": "muse"
+    },
+    "contributions": "Agent performed the def census and novelty search, derived the closed form and zero frontiers from the pinned definitions, wrote the Lean proof and this record, and ran pnp format/check. No human-authored proof text was used."
+  },
+  "limitations": "Schedule arithmetic only: this pins the grind bit counts the pinned prover and verifier compute, not that any deployed Rust prover/verifier uses them, and not the soundness of the grind itself (the least-grind optimality is the credited grinding-bits-least result). The agreement clause compares roundGrind against the verifier's grind arguments as expressions; it does not run sumcheckRoundPoly or sumcheckBy. Coefficient values are irrelevant to the schedule and are not constrained."
+}
