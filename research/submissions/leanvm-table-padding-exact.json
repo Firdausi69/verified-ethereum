@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM table padding rows are exact: zero except the KECCAK table's 25 output lanes at columns 40..64, the keccakF1600 zero-state lanes",
+  "claim": "Selected theorem TablePaddingExact.table_padding_exact, over the pinned leanVM b813e679 verifier layout (formal/Statement/Verifier/Layout.lean Table.padding, tables, keccakColumns, keccakOut; Statement/Keccak.lean keccakF1600 and Keccak.lane; Statement/Field.lean eOfNat). Deterministic: no probability.\n\nTable.padding is the row a padding row of an instruction table holds; the bus layout reads it for the rows past a table's row count, whose leaves must be the neutral element. The statement, one theorem: (i) for every table t, t.padding has exactly t.width entries, and entry i (for i < t.width, none past the width) is eOfNat of lane (i - keccakOut) of keccakF1600 of the zero state when t.opcode = opKeccak and keccakOut <= i < keccakOut + 25, and 0 otherwise; (ii) a table whose opcode is not opKeccak pads with the all-zero row List.replicate t.width 0; (iii) keccakOut = 40; (iv) the KECCAK table in tables has columns keccakColumns, width 92, a 92-entry padding row, and entries 40..64 are exactly the 25 zero-state permutation lanes embedded by eOfNat, in lane order; (v) every other table in tables pads with the all-zero row. So a padding row is the zero row except for the KECCAK output window, where it is the permutation of the zero state, and no other column of any table carries a nonzero padding entry.\n\nNot claimed: the numeric values of the 25 lanes, anything about flushes, constraints or the bus product over padding rows, and anything about the Rust code.\n\nProof, all in this record: unfold Table.padding (a map over List.range t.width) for the length and the entry characterization; the all-zero row follows entrywise; keccakOut = 40 and keccakColumns.length = 92 by decide/simp on the concrete column list; the tables specializations by case analysis on membership in the six-entry tables list, the five non-KECCAK opcodes differing from opKeccak by decide. No definitions of my own in the statement, no dependency. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No verified-ethereum record or open PR characterizes Table.padding. Searches on 2026-12-14: whole-word grep of all 563 research/submissions records on the research branch for Table.padding found only the Rust verify_bus_balance simulation record, which mentions it as part of a refinement and states no padding-row characterization; GitHub PR search (all states) for Table.padding returned only that merged simulation PR (#446), and for 'padding row' no exact-characterization PR. The closest credited work: the five non-KECCAK tables' padding rows are zero, proved at an older pin (d322871) inside a Rust/Lean table transcription equality (vtb-202612061825); that record does not cover the KECCAK table, arbitrary tables, the entrywise characterization, or the 40..64 window at the current pin b813e679, where Table.padding is stated with Keccak.lane over keccakF1600 of the zero state. KECCAK column-name records (anchors 15/40/65, 92 columns) are about names, not padding values; this record re-derives keccakOut = 40 and the width 92 only as steps toward the padding window. The new step is the exact entrywise padding row for every table, with the KECCAK specialization.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum record vtb-202612061825 (leanVM d322871): XOR/MUL/SET/DEREF/JUMP tables agree on layout, flush coefficients, constraints and padding; all five padding rows zero",
+      "relationship": "Closest prior result: covers the five non-KECCAK tables' zero padding at an older pin inside a transcription equality. This record covers arbitrary tables and the KECCAK table's nonzero window at pin b813e679, entrywise."
+    },
+    {
+      "reference": "verified-ethereum PR #446 (merged): Rust verify_bus_balance simulates the imported verifyBusBalance",
+      "relationship": "Only PR mentioning Table.padding; a Rust refinement, stating no padding-row characterization. This record is the Lean-side exact specification it presupposes."
+    },
+    {
+      "reference": "leanEthereum/leanVM b813e679 formal/Statement/Verifier/Layout.lean, Table.padding (lines 420-426) and tables/keccakColumns/keccakOut",
+      "relationship": "The pinned definitions characterized here; the doc comment states the intent (zero but for KECCAK output lanes) that this theorem makes exact."
+    }
+  ],
+  "research_direction": "Exact entrywise characterizations of leanVM verifier layout functions for bus-layout soundness citations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Layout.lean",
+        "title": "leanVM verifier layout, pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Table.padding, tables, keccakColumns, keccakOut and opKeccak, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+        "title": "leanVM Keccak specification, pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "keccakF1600 and Keccak.lane, the zero-state permutation whose lanes fill the KECCAK padding window.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ],
+    "discovery_basis": "Coverage check 2026-12-14: grepped all 563 research-branch submission records and searched GitHub PRs (all states) for Table.padding and 'padding row'; only Rust simulation PR #446 and an older-pin five-table transcription record touch padding, neither characterizing the KECCAK window at pin b813e679."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-table-padding-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-table-padding-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD6401681f14176d33103DaB0fa2E9f3DCa418dca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after novelty searches over the research branch and open PRs, wrote the Lean proof and this record, and validated the proof structure locally on a mock of the pinned definitions under Lean 4.36.0. AI-assisted (Muse) under the contributor's direction."
+  },
+  "limitations": "Characterizes Table.padding only: no numeric lane values, no flush/constraint/bus-product consequences, no Rust refinement. The KECCAK window is stated symbolically through keccakF1600 of the zero state, exactly as the definition computes it."
+}
